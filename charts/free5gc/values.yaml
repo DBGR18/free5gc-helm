@@ -13,10 +13,11 @@
 # Default values for free5gc-chart.
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
+# kubectl patch pv free5gc-pv-cert --type=merge -p '{"spec":{"claimRef": null}}'
 
 global:
   name: free5gc
-  userPlaneArchitecture: ulcl  # possible values are "single" and "ulcl"
+  userPlaneArchitecture: single  # possible values are "single" and "ulcl"
   nrf:
     service:
       name: nrf-nnrf
@@ -44,7 +45,7 @@ global:
     enabled: true
     name: n2network
     type: ipvlan
-    masterIf: eth0
+    masterIf: ens33
     subnetIP: 10.100.50.248
     cidr: 29
     gatewayIP: 10.100.50.254
@@ -53,7 +54,7 @@ global:
     enabled: true
     name: n3network
     type: ipvlan
-    masterIf: eth0
+    masterIf: ens33
     subnetIP: 10.100.50.232
     cidr: 29
     gatewayIP: 10.100.50.238
@@ -62,7 +63,7 @@ global:
     enabled: true
     name: n4network
     type: ipvlan
-    masterIf: eth0
+    masterIf: ens33
     subnetIP: 10.100.50.240
     cidr: 29
     gatewayIP: 10.100.50.246
@@ -71,16 +72,16 @@ global:
     enabled: true
     name: n6network
     type: ipvlan
-    masterIf: eth1
-    subnetIP: 10.100.100.0
+    masterIf: ens33
+    subnetIP: 172.16.85.0
     cidr: 24
-    gatewayIP: 10.100.100.1
-    excludeIP: 10.100.100.254
+    gatewayIP: 172.16.85.2
+    excludeIP: 172.16.85.254
   n9network:
     enabled: true
     name: n9network
     type: ipvlan
-    masterIf: eth0
+    masterIf: ens33
     subnetIP: 10.100.50.224
     cidr: 29
     gatewayIP: 10.100.50.230
@@ -104,13 +105,14 @@ deployUpf: true
 deployWebui: true
 deployDbPython: true
 
-# Disable the deployment of mongodb as an NRF subchart
-free5gc-nrf:
-  db:
-    enabled: false
-
 # This section can be used to override the default values in the MongoDB chart
 mongodb:
+  image:
+    repository: bitnami/mongodb
+    tag: latest
+    pullPolicy: IfNotPresent
+  nodeSelector:
+    kubernetes.io/hostname: vm1
   fullnameOverride: "mongodb"
   useStatefulSet: true
   auth:
@@ -118,8 +120,79 @@ mongodb:
   persistence:
     size: 6Gi
     mountPath: /bitnami/mongodb/data/db/
+    storageClass: microk8s-hostpath
   service:
     name: mongodb
     type: ClusterIP
     port: 27017
     nodePort: "30017"
+
+# Pin core NFs that mount the shared cert-pvc to vm1.
+# Note: microk8s hostpath dynamic provisioning expects kubernetes.io/hostname to match node name.
+free5gc-amf:
+  amf:
+    nodeSelector:
+      kubernetes.io/hostname: vm1
+
+free5gc-ausf:
+  ausf:
+    nodeSelector:
+      kubernetes.io/hostname: vm1
+
+free5gc-chf:
+  chf:
+    nodeSelector:
+      kubernetes.io/hostname: vm1
+
+free5gc-nef:
+  nef:
+    nodeSelector:
+      kubernetes.io/hostname: vm1
+
+free5gc-nrf:
+  # Disable the deployment of mongodb as an NRF subchart (MongoDB is already deployed by the top-level dependency)
+  db:
+    enabled: false
+  nrf:
+    nodeSelector:
+      kubernetes.io/hostname: vm1
+
+free5gc-nssf:
+  nssf:
+    nodeSelector:
+      kubernetes.io/hostname: vm1
+
+free5gc-pcf:
+  pcf:
+    nodeSelector:
+      kubernetes.io/hostname: vm1
+
+free5gc-smf:
+  smf:
+    nodeSelector:
+      kubernetes.io/hostname: vm1
+
+free5gc-udm:
+  udm:
+    nodeSelector:
+      kubernetes.io/hostname: vm1
+
+free5gc-udr:
+  udr:
+    nodeSelector:
+      kubernetes.io/hostname: vm1
+
+free5gc-webui:
+  webui:
+    nodeSelector:
+      kubernetes.io/hostname: vm1
+
+free5gc-dbpython:
+  dbpython:
+    nodeSelector:
+      kubernetes.io/hostname: vm1
+
+free5gc-upf:
+  upf:
+    nodeSelector:
+      kubernetes.io/hostname: vm2

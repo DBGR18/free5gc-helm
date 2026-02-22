@@ -12,7 +12,8 @@ spec:
     matchLabels: 
       project: {{ $.Values.global.projectName }}
   accessModes:
-  - ReadOnlyMany
+  - ReadWriteOnce
   resources:
     requests:
       storage: 1Mi
+  storageClassName: microk8s-hostpath

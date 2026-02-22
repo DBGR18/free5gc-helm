@@ -1,0 +1,6 @@
+# Exclude local PV backing directories from Helm chart packaging.
+# These folders may contain runtime data files with restricted permissions
+# (e.g., mongo/WiredTiger) which breaks `helm install`/`helm upgrade`.
+
+mongo/
+cert/
