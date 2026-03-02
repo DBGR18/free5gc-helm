@@ -114,8 +114,8 @@ smf:
         - nsmf-event-exposure
         - nsmf-oam
     urrConfiguration: |-
-      urrPeriod: 10 # default usage report period in seconds
-      urrThreshold: 1000 # default usage report threshold in bytes
+      urrPeriod: 10
+      urrThreshold: 1000
       requestedUnit: 1000
     configuration: |-
       smfName: SMF
@@ -130,6 +130,16 @@ smf:
               dns:
                 ipv4: 8.8.8.8
                 ipv6: 2001:4860:4860::8888
+        - sNssai:
+            sst: 1
+            sd: "112233" 
+          dnnInfos:
+            - dnn: internet
+              dnaiList:
+                - mec
+              dns:
+                ipv4: 8.8.8.8
+                ipv6: 2001:4860:4860::8888
       plmnList:
         - mcc: "208"
           mnc: "93"
@@ -137,9 +147,11 @@ smf:
         upNodes:
           gNB1:
             type: AN
-          BranchingUPF:
+            
+          # ==================== 切片 1 的 UPF 拓撲 ====================
+          ULCL1:
             type: UPF
-            nodeID: 10.100.50.241 
+            nodeID: 10.100.50.241  # ULCL1 的 N4
             sNssaiUpfInfos:
               - sNssai:
                   sst: 1
@@ -147,22 +159,21 @@ smf:
                 dnnUpfInfoList:
                   - dnn: internet
                     dnaiList:
-                      - mec  
+                      - mec      
             interfaces:
               - interfaceType: N3
                 endpoints:
-                  - 10.100.50.233
+                  - 10.100.50.233  # ULCL1 的 N3
                 networkInstances: 
                   - internet
               - interfaceType: N9
                 endpoints:
-                  - 10.100.50.225
+                  - 10.100.50.225  # ULCL1 的 N9
                 networkInstances: 
                   - internet
-
-          AnchorUPF1:
+          UPF1:
             type: UPF
-            nodeID: 10.100.50.242 
+            nodeID: 10.100.50.243  # PSA-UPF1 的 N4
             sNssaiUpfInfos:
               - sNssai:
                   sst: 1
@@ -170,22 +181,69 @@ smf:
                 dnnUpfInfoList:
                   - dnn: internet
                     pools:
-                      - cidr: 10.1.0.0/17 
+                      - cidr: 10.1.0.0/17  # 切片 1 專屬 IP 池
             interfaces:
               - interfaceType: N9
                 endpoints:
-                  - 10.100.50.226
+                  - 10.100.50.227  # PSA-UPF1 的 N9
                 networkInstances: 
                   - internet
-        links:
-          - A: gNB1
-            B: BranchingUPF
-          - A: BranchingUPF
-            B: AnchorUPF1
-            
-      locality: area1
 
-      t3591:
+          # ==================== 切片 2 的 UPF 拓撲 ====================
+          ULCL2:
+            type: UPF
+            nodeID: 10.100.50.242  # ULCL2 的 N4
+            sNssaiUpfInfos:
+              - sNssai:
+                  sst: 1
+                  sd: "112233"
+                dnnUpfInfoList:
+                  - dnn: internet
+                    dnaiList:
+                      - mec
+            interfaces:
+              - interfaceType: N3
+                endpoints:
+                  - 10.100.50.234  # ULCL2 的 N3
+                networkInstances: 
+                  - internet
+              - interfaceType: N9
+                endpoints:
+                  - 10.100.50.226  # ULCL2 的 N9
+                networkInstances: 
+                  - internet
+          UPF2:
+            type: UPF
+            nodeID: 10.100.50.245  # PSA-UPF2 的 N4
+            sNssaiUpfInfos:
+              - sNssai:
+                  sst: 1
+                  sd: "112233"
+                dnnUpfInfoList:
+                  - dnn: internet
+                    pools:
+                      - cidr: 10.1.128.0/17  # 切片 2 專屬 IP 池
+            interfaces:
+              - interfaceType: N9
+                endpoints:
+                  - 10.100.50.228  # PSA-UPF2 的 N9
+                networkInstances: 
+                  - internet
+
+        links:
+          # --- 切片 1 連線路徑 ---
+          - A: gNB1
+            B: ULCL1
+          - A: ULCL1
+            B: UPF1
+          # --- 切片 2 連線路徑 ---
+          - A: gNB1
+            B: ULCL2
+          - A: ULCL2
+            B: UPF2
+
+      locality: area1
+      t3591:  
         enable: true
         expireTime: 16s
         maxRetryTimes: 3
@@ -194,18 +252,9 @@ smf:
         expireTime: 16s
         maxRetryTimes: 3
 
-    ueRoutingInfo: |-
-      UE1:
-        members:
-        - imsi-208930000000001
-        topology:
-          - A: gNB1
-            B: BranchingUPF
-          - A: BranchingUPF
-            B: AnchorUPF1
-
+    # ULCL-specific UE routing examples reference Branching/Anchor UPFs; keep empty for single.
+    ueRoutingInfo: ""
     logger:
       enable: true
       level: info
       reportCaller: false
-      

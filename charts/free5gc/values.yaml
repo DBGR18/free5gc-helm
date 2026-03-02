@@ -193,9 +193,15 @@ free5gc-dbpython:
       kubernetes.io/hostname: vm1
 
 free5gc-upf:
-  upfb:
+  ulcl1:
+    nodeSelector:
+      kubernetes.io/hostname: vm2
+  ulcl2:
     nodeSelector:
       kubernetes.io/hostname: vm2
   upf1:
+    nodeSelector:
+      kubernetes.io/hostname: vm1
+  upf2:
     nodeSelector:
       kubernetes.io/hostname: vm1

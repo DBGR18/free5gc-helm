@@ -117,19 +117,15 @@ upf:
       - dnn: internet # Data Network Name
         cidr: 10.1.0.0/17 # Classless Inter-Domain Routing for assigned IPv4 pool of UE
         # natifname: n6
-      - dnn: internet # Data Network Name
-        cidr: 10.1.128.0/17 # Classless Inter-Domain Routing for assigned IPv4 pool of UE
-        # natifname: n6
 
     logger: # log output setting
       enable: true # true or false
       level: info # how detailed to output, value: trace, debug, info, warn, error, fatal, panic
       reportCaller: false # enable the caller report or not, value: true or false
 
-# The followed values will be considered in the case of choosing "ulcl" architecture for the user plane
-upf1:
-  name: upf1
-  replicaCount: 1
+upf3:
+  name: upf3
+  replicaCount: 0
   image:
     name: free5gc/upf
     tag: v3.4.5
@@ -143,8 +139,8 @@ upf1:
     tlsmount: /free5gc/config/TLS
 
   # network paramters
-  n9if:  # GTP-U
-    ipAddress: 10.100.50.226
+  n3if:  # GTP-U
+    ipAddress: 10.100.50.234
   n4if:  # PFCP
     ipAddress: 10.100.50.242
   n6if:  # DN
@@ -185,9 +181,6 @@ upf1:
   configuration:
     dnnList: # The DNN list supported by UPF
       - dnn: internet # Data Network Name
-        cidr: 10.1.0.0/17 # Classless Inter-Domain Routing for assigned IPv4 pool of UE
-        # natifname: n6
-      - dnn: internet # Data Network Name
         cidr: 10.1.128.0/17 # Classless Inter-Domain Routing for assigned IPv4 pool of UE
         # natifname: n6
 
@@ -196,9 +189,10 @@ upf1:
       level: info # how detailed to output, value: trace, debug, info, warn, error, fatal, panic
       reportCaller: false # enable the caller report or not, value: true or false
 
-upf2:
-  name: upf2
-  replicaCount: 0
+# The followed values will be considered in the case of choosing "ulcl" architecture for the user plane
+upf1:
+  name: upf1
+  replicaCount: 1
   image:
     name: free5gc/upf
     tag: v3.4.5
@@ -217,7 +211,7 @@ upf2:
   n4if:  # PFCP
     ipAddress: 10.100.50.243
   n6if:  # DN
-    ipAddress: 10.100.100.14
+    ipAddress: 172.16.85.203
 
   podAnnotations: {}
     # additional annotations
@@ -256,6 +250,69 @@ upf2:
       - dnn: internet # Data Network Name
         cidr: 10.1.0.0/17 # Classless Inter-Domain Routing for assigned IPv4 pool of UE
         # natifname: n6
+
+    logger: # log output setting
+      enable: true # true or false
+      level: info # how detailed to output, value: trace, debug, info, warn, error, fatal, panic
+      reportCaller: false # enable the caller report or not, value: true or false
+
+upf2:
+  name: upf2
+  replicaCount: 1
+  image:
+    name: free5gc/upf
+    tag: v3.4.5
+    pullPolicy: Always
+  configmap:
+    wrapperAdditionalCommands: ""
+    # wrapperAdditionalCommands: |
+    #   echo "123" > /tmp/123
+  volume:
+    mount: /free5gc/config/
+    tlsmount: /free5gc/config/TLS
+
+  # network paramters
+  n9if:  # GTP-U
+    ipAddress: 10.100.50.228
+  n4if:  # PFCP
+    ipAddress: 10.100.50.245
+  n6if:  # DN
+    ipAddress: 172.16.85.204
+
+  podAnnotations: {}
+    # additional annotations
+  imagePullSecrets: []
+  podSecurityContext: {}
+  securityContext:
+    capabilities:
+      add: ["NET_ADMIN"]
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  readinessProbe:
+    initialDelaySeconds: 0
+    periodSeconds: 1
+    timeoutSeconds: 1
+    failureThreshold:  40
+    successThreshold: 1
+  livenessProbe:
+    initialDelaySeconds: 120
+    periodSeconds: 10
+    timeoutSeconds: 10
+    failureThreshold: 3
+    successThreshold: 1
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 100
+    targetCPUUtilizationPercentage: 80
+    # targetMemoryUtilizationPercentage: 80
+  configuration:
+    dnnList: # The DNN list supported by UPF
       - dnn: internet # Data Network Name
         cidr: 10.1.128.0/17 # Classless Inter-Domain Routing for assigned IPv4 pool of UE
         # natifname: n6
@@ -265,8 +322,8 @@ upf2:
       level: info # how detailed to output, value: trace, debug, info, warn, error, fatal, panic
       reportCaller: false # enable the caller report or not, value: true or false
 
-upfb:
-  name: upfb
+ulcl1:
+  name: ulcl1
   replicaCount: 1
   image:
     name: free5gc/upf
@@ -327,6 +384,71 @@ upfb:
       - dnn: internet # Data Network Name
         cidr: 10.1.0.0/17 # Classless Inter-Domain Routing for assigned IPv4 pool of UE
         # natifname: n6
+
+    logger: # log output setting
+      enable: true # true or false
+      level: info # how detailed to output, value: trace, debug, info, warn, error, fatal, panic
+      reportCaller: false # enable the caller report or not, value: true or false
+
+ulcl2:
+  name: ulcl2
+  replicaCount: 1
+  image:
+    name: free5gc/upf
+    tag: v3.4.5
+    pullPolicy: Always
+  configmap:
+    wrapperAdditionalCommands: ""
+    # wrapperAdditionalCommands: |
+    #   echo "123" > /tmp/123
+  volume:
+    mount: /free5gc/config/
+    tlsmount: /free5gc/config/TLS
+
+  # network paramters
+  n3if:  # GTP-U
+    ipAddress: 10.100.50.234
+  n9if:  # GTP-U
+    ipAddress: 10.100.50.226
+  n4if:  # PFCP
+    ipAddress: 10.100.50.242
+  n6if:  # DN
+    ipAddress: 172.16.85.202
+
+  podAnnotations: {}
+    # additional annotations
+  imagePullSecrets: []
+  podSecurityContext: {}
+  securityContext:
+    capabilities:
+      add: ["NET_ADMIN"]
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  readinessProbe:
+    initialDelaySeconds: 0
+    periodSeconds: 1
+    timeoutSeconds: 1
+    failureThreshold:  40
+    successThreshold: 1
+  livenessProbe:
+    initialDelaySeconds: 120
+    periodSeconds: 10
+    timeoutSeconds: 10
+    failureThreshold: 3
+    successThreshold: 1
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 100
+    targetCPUUtilizationPercentage: 80
+    # targetMemoryUtilizationPercentage: 80
+  configuration:
+    dnnList: # The DNN list supported by UPF
       - dnn: internet # Data Network Name
         cidr: 10.1.128.0/17 # Classless Inter-Domain Routing for assigned IPv4 pool of UE
         # natifname: n6

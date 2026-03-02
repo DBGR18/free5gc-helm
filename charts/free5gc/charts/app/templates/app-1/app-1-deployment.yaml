@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: app-1
 spec:
-  replicas: 1
+  replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
       app: app-1
